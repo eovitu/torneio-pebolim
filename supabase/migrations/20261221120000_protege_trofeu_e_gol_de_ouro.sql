@@ -4,7 +4,8 @@
 -- 1. `conceder_trofeu_artilheiro` apaga e recria o troféu de artilheiro, e
 --    qualquer conta logada podia chamá-la, em qualquer torneio e antes do fim.
 --    Quem precisa dela é só o gatilho de encerramento do torneio, que roda como
---    dono da função e não depende desta permissão.
+--    dono da função e não depende desta permissão. O mesmo vale para as funções
+--    que avançam a chave e concedem o pódio: só outras funções as chamam.
 --
 -- 2. Encerrar duas vezes uma partida de mata-mata empatada pulava o gol de ouro:
 --    a primeira chamada abria o gol de ouro e a segunda finalizava o empate.
@@ -12,8 +13,10 @@
 --    continua encerrando a partida por `registrar_gol`.
 -- =============================================================================
 
-revoke execute on function conceder_trofeu_artilheiro(uuid)
-  from public, anon, authenticated;
+revoke execute on function conceder_trofeu_artilheiro(uuid) from public, anon, authenticated;
+revoke execute on function conceder_trofeus(uuid)           from public, anon, authenticated;
+revoke execute on function avancar_mata_mata(uuid)          from public, anon, authenticated;
+revoke execute on function avancar_eliminacao_dupla(uuid)   from public, anon, authenticated;
 
 create or replace function encerrar_partida(p_match_id uuid) returns matches
 language plpgsql security definer set search_path = public as $$

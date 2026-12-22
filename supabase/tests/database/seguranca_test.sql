@@ -1,5 +1,5 @@
 begin;
-select plan(47);
+select plan(50);
 
 -- Supabase local nomeia esta ICU collation com o sufixo do provider; as
 -- funções de rodízio usam o alias curto instalado no banco hospedado.
@@ -120,6 +120,12 @@ select is(has_function_privilege('anon', 'public.iniciar_torneio(uuid)', 'EXECUT
           'anon não executa iniciar_torneio');
 select is(has_function_privilege('authenticated', 'public.conceder_trofeu_artilheiro(uuid)', 'EXECUTE'), false,
           'authenticated não executa a concessão do troféu de artilheiro');
+select is(has_function_privilege('authenticated', 'public.avancar_eliminacao_dupla(uuid)', 'EXECUTE'), false,
+          'authenticated não executa o avanço da eliminação dupla');
+select is(has_function_privilege('authenticated', 'public.avancar_mata_mata(uuid)', 'EXECUTE'), false,
+          'authenticated não executa o avanço do mata-mata');
+select is(has_function_privilege('authenticated', 'public.conceder_trofeus(uuid)', 'EXECUTE'), false,
+          'authenticated não executa a concessão do pódio');
 select is(has_function_privilege('anon', 'public.placar_partida(uuid)', 'EXECUTE'), true,
           'anon mantém o grant público do placar');
 select is(has_function_privilege('authenticated', 'public.placar_partida(uuid)', 'EXECUTE'), true,
