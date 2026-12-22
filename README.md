@@ -118,7 +118,7 @@ de produção e as dependências npm. A suíte SQL usa usuários fictícios em u
 transação revertida; ela cobre políticas representativas, não promete cobertura
 total de RLS nem valida permissões instaladas em produção.
 
-O CI roda tudo isso em cada pull request, incluindo os 50 testes do banco. O
+O CI roda tudo isso em cada pull request para a `develop`, incluindo os 50 testes do banco. O
 `npm audit` ainda aponta o `zod` 3. A correção exige subir para o `zod` 4.
 
 </details>
