@@ -151,7 +151,7 @@ const Cronometro = styled.div<{ $alerta: boolean; $pulsando: boolean }>`
   border: 2px solid
     ${({ $alerta }) => ($alerta ? 'rgba(255,255,255,.85)' : 'rgba(255, 255, 255, 0.14)')};
 
-  p {
+  p:first-child {
     margin: 0;
     font-family: ${({ theme }) => theme.font.numero};
     font-weight: 800;
