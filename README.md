@@ -1,10 +1,14 @@
 # Torneio Pebolim
 
-[![Verify](https://github.com/eovitu/torneio-pebolim/actions/workflows/verify.yml/badge.svg)](https://github.com/eovitu/torneio-pebolim/actions/workflows/verify.yml)
-
-**No ar:** <https://torneio-pebolim.vercel.app>
-
 ![Torneio de Pebolim](apps/web/public/compartilhamento-pebolim-v3.jpg)
+
+<p align="center">
+  <a href="https://torneio-pebolim.vercel.app"><img src="docs/readme/no-ar.svg" height="44" alt="Ver no ar"></a>
+  <a href="https://www.eovitu.com.br"><img src="docs/readme/portfolio.svg" height="44" alt="Portfólio"></a>
+  <a href="https://www.linkedin.com/in/eovitu"><img src="docs/readme/linkedin.svg" height="44" alt="LinkedIn"></a>
+</p>
+
+[![Verify](https://github.com/eovitu/torneio-pebolim/actions/workflows/verify.yml/badge.svg)](https://github.com/eovitu/torneio-pebolim/actions/workflows/verify.yml)
 
 Aplicação para organizar campeonatos de pebolim. O organizador cria o torneio,
 monta as equipes e gera as partidas. Os gols são registrados durante o jogo, e
@@ -13,6 +17,12 @@ partir desses registros.
 
 Frontend em React e TypeScript, hospedado na Vercel. O backend é o Supabase
 (PostgreSQL, Auth, Realtime, Storage e uma Edge Function).
+
+<p align="center">
+  <img src="docs/readme/1.svg" width="270" alt="Placar, tabela e artilharia ao vivo">
+  <img src="docs/readme/2.svg" width="270" alt="154 testes só para as regras do jogo">
+  <img src="docs/readme/3.svg" width="270" alt="3 formatos: grupos, mata-mata e copa">
+</p>
 
 As regras do campeonato ficam no pacote `packages/domain`, com testes para:
 
@@ -32,21 +42,13 @@ torneio-pebolim/
 └── project/            Protótipo de referência visual
 ```
 
-## Requisitos
+## Como executar
 
-- Node.js 20.19 ou mais novo na linha 20, ou 22.12 em diante (o CI usa o 24)
-
-## Instalação
-
-```bash
-npm install
-```
-
-## Desenvolvimento
-
+Use Node.js 20.19 ou mais novo na linha 20, ou 22.12 em diante (o CI usa o 24).
 Preencha as variáveis de ambiente (abaixo) antes de subir a aplicação.
 
 ```bash
+npm install
 npm run dev          # sobe a aplicação web
 npm run verify       # typecheck + lint + testes em todos os workspaces
 npm run build        # build de produção
@@ -59,7 +61,8 @@ projeto Supabase. Sem elas a aplicação para ao abrir, com uma mensagem de
 configuração ausente. Nenhum arquivo `.env` é versionado, e a *service role key* nunca deve
 receber o prefixo `VITE_`.
 
-## Formatos e regras do campeonato
+<details>
+<summary><b>Regras completas: fases, gols, desempate e sorteio</b></summary>
 
 As regras oficiais são versionadas em
 [`packages/domain/src/rules.ts`](packages/domain/src/rules.ts) (`RULES_VERSION`).
@@ -83,6 +86,8 @@ Outras regras implementadas:
 - Ouro e prata são definidos pela final. Bronze é concedido quando a disputa de terceiro lugar termina. O artilheiro recebe troféu só quando o torneio é encerrado; empates premiam todos.
 - Operações de partida e alterações administrativas são autorizadas no banco por RLS e RPCs.
 
+</details>
+
 ## Documentação
 
 | Documento | Conteúdo |
@@ -91,7 +96,8 @@ Outras regras implementadas:
 | [`docs/PERMISSOES.md`](docs/PERMISSOES.md) | Quem pode o quê, onde cada permissão é validada e as regras de inscrição e de aceite |
 | `supabase/migrations/` | Modelo de dados, RLS e funções. Cada arquivo documenta a própria decisão |
 
-## Verificação local de segurança
+<details>
+<summary><b>Testes do banco e da Edge Function</b></summary>
 
 Os comandos abaixo precisam do Docker em execução.
 
@@ -112,8 +118,10 @@ de produção e as dependências npm. A suíte SQL usa usuários fictícios em u
 transação revertida; ela cobre políticas representativas, não promete cobertura
 total de RLS nem valida permissões instaladas em produção.
 
-O CI roda tudo isso em cada pull request, incluindo os 50 testes do banco. O
+O CI roda tudo isso em cada pull request para a `develop`, incluindo os 50 testes do banco. O
 `npm audit` ainda aponta o `zod` 3. A correção exige subir para o `zod` 4.
+
+</details>
 
 ## Autor
 
