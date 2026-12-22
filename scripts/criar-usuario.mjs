@@ -12,11 +12,11 @@
  * Uso (PowerShell):
  *   $env:SUPABASE_URL = "https://fgbpeuanyoefjcywhvkh.supabase.co"
  *   $env:SUPABASE_SERVICE_ROLE_KEY = "<sua service role key>"
- *   node scripts/criar-usuario.mjs "vitinho" "vhzzlk@gmail.com" "Vitu2306!"
+ *   node scripts/criar-usuario.mjs "<nome>" "<email>" "<senha>"
  *
  * Uso (bash):
  *   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... \
- *     node scripts/criar-usuario.mjs "vitinho" "vhzzlk@gmail.com" "Vitu2306!"
+ *     node scripts/criar-usuario.mjs "<nome>" "<email>" "<senha>"
  *
  * Depois de rodar, feche o terminal ou limpe a variável — ela fica no
  * histórico da sessão.

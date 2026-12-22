@@ -289,12 +289,12 @@ export function resolverMataMata(
     if (id === 'F3') {
       const jogo1 = resolver('F1')
       const jogo2 = resolver('F2')
-      if (jogo1.estado === 'DECIDIDO' && jogo2.estado === 'DECIDIDO') {
-        if (jogo1.vencedor === jogo2.vencedor) {
-          const dispensado = { ...provisorio, estado: 'DISPENSADO' as const }
-          resolvidos.set(id, dispensado)
-          return dispensado
-        }
+      // Sem os dois jogos disputados ainda não se sabe se o terceiro existe.
+      if (jogo1.estado !== 'DECIDIDO' || jogo2.estado !== 'DECIDIDO') return provisorio
+      if (jogo1.vencedor === jogo2.vencedor) {
+        const dispensado = { ...provisorio, estado: 'DISPENSADO' as const }
+        resolvidos.set(id, dispensado)
+        return dispensado
       }
     }
 

@@ -151,7 +151,7 @@ const Cronometro = styled.div<{ $alerta: boolean; $pulsando: boolean }>`
   border: 2px solid
     ${({ $alerta }) => ($alerta ? 'rgba(255,255,255,.85)' : 'rgba(255, 255, 255, 0.14)')};
 
-  p {
+  p:first-child {
     margin: 0;
     font-family: ${({ theme }) => theme.font.numero};
     font-weight: 800;
@@ -474,6 +474,10 @@ export default function Partida() {
   const emAndamento =
     partida.status === 'LIVE' || partida.status === 'PAUSED' || partida.status === 'GOLDEN_GOAL'
 
+  // No gol de ouro empatado quem encerra é o próximo gol: encerrar na mão
+  // deixaria o mata-mata terminar empatado, e a chave não andaria (§37).
+  const podeEncerrar = !(emOuro && placar.teamA.gf === placar.teamB.gf)
+
   // A partida só trava de verdade quando o operador clica em "Encerrar": o
   // tempo esgotado (tempoEsgotado) é só indicativo visual, não bloqueia gol.
   const golLiberado = podeOperar && canRegisterGoal(partida.status) && !ocupado && relogioPronto
@@ -787,17 +791,19 @@ export default function Partida() {
                 Pausar
               </Botao>
             )}
-            <Botao
-              type="button"
-              $variante="secundario"
-              $tamanho="lg"
-              $bloco
-              disabled={ocupado}
-              onClick={() => setConfirmandoFim(true)}
-            >
-              <Square size={16} aria-hidden="true" />
-              Encerrar
-            </Botao>
+            {podeEncerrar && (
+              <Botao
+                type="button"
+                $variante="secundario"
+                $tamanho="lg"
+                $bloco
+                disabled={ocupado}
+                onClick={() => setConfirmandoFim(true)}
+              >
+                <Square size={16} aria-hidden="true" />
+                Encerrar
+              </Botao>
+            )}
           </Acoes>
         )}
 
