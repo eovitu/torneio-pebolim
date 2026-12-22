@@ -1,6 +1,10 @@
 # Torneio Pebolim
 
-No ar em <https://torneio-pebolim.vercel.app>.
+[![Verify](https://github.com/eovitu/torneio-pebolim/actions/workflows/verify.yml/badge.svg)](https://github.com/eovitu/torneio-pebolim/actions/workflows/verify.yml)
+
+**No ar:** <https://torneio-pebolim.vercel.app>
+
+![Torneio de Pebolim](apps/web/public/compartilhamento-pebolim-v2.jpg)
 
 Aplicação para organizar campeonatos de pebolim. O organizador cria o torneio,
 monta as equipes e gera as partidas. Os gols são registrados durante o jogo, e
@@ -17,8 +21,6 @@ As regras do campeonato ficam no pacote `packages/domain`, com testes para:
 - classificação e desempate;
 - mata-mata, eliminação dupla e final em melhor de 2;
 - artilharia, estatísticas, formação de equipes e rodízio de quem joga sozinho.
-
----
 
 ## Estrutura
 
@@ -79,7 +81,7 @@ Outras regras implementadas:
 - O sorteio exige pelo menos 2 inscritos. Forma duplas só quando há participantes suficientes para pelo menos duas duplas; com 2 ou 3 inscritos, todos jogam sozinhos. A partir daí, cada dupla tem até 2 pessoas, e uma equipe solo pode sobrar quando o total é ímpar. O rodízio após partidas encerradas evita que ela fique sozinha sempre.
 - Qualquer conta pode se inscrever diretamente enquanto o torneio está em configuração. A inscrição sai antes do sorteio; depois, a pessoa não pode sair da equipe sorteada.
 - Ouro e prata são definidos pela final. Bronze é concedido quando a disputa de terceiro lugar termina. O artilheiro recebe troféu só quando o torneio é encerrado; empates premiam todos.
-- Operações de partida e alterações administrativas são autorizadas no banco por RLS e RPCs. A interface não é a fronteira de segurança.
+- Operações de partida e alterações administrativas são autorizadas no banco por RLS e RPCs.
 
 ## Documentação
 
@@ -110,19 +112,9 @@ de produção e as dependências npm. A suíte SQL usa usuários fictícios em u
 transação revertida; ela cobre políticas representativas, não promete cobertura
 total de RLS nem valida permissões instaladas em produção.
 
-Última verificação em **21/12/2026**: `npm run verify` passou (154 testes de
-domínio e 30 web), `npm run build` passou e os testes da Edge Function passaram
-(9). O `npm audit` aponta vulnerabilidades altas no `zod` 3 e no `jsdom` (usado
-só nos testes). As duas correções exigem subir de versão principal. `npm run
-test:db` não foi executado nesta data. A última execução registrada é de
-08/10/2026, com 43 testes aprovados no CI.
+O CI roda tudo isso em cada pull request, incluindo os 50 testes do banco. O
+`npm audit` ainda aponta o `zod` 3. A correção exige subir para o `zod` 4.
 
----
+## Autor
 
-## Autoria
-
-**Victor Hugo**, [@eovitu](https://github.com/eovitu)
-
-Repositório: <https://github.com/eovitu/torneio-pebolim>
-
-Copyright © Victor Hugo (eovitu)
+Victor Hugo Araujo: [LinkedIn](https://www.linkedin.com/in/eovitu) · [Portfólio](https://eovitu.com.br)
