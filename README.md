@@ -4,7 +4,7 @@
 
 **No ar:** <https://torneio-pebolim.vercel.app>
 
-![Torneio de Pebolim](apps/web/public/compartilhamento-pebolim-v2.jpg)
+![Torneio de Pebolim](apps/web/public/compartilhamento-pebolim-v3.jpg)
 
 Aplicação para organizar campeonatos de pebolim. O organizador cria o torneio,
 monta as equipes e gera as partidas. Os gols são registrados durante o jogo, e
