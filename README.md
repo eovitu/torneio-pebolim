@@ -1,10 +1,22 @@
 # Torneio Pebolim
 
-Plataforma de campeonatos de pebolim: torneios, equipes, jogadores, partidas ao
-vivo, classificação, artilharia e estatísticas.
+No ar em <https://torneio-pebolim.vercel.app>.
 
-Frontend em React + TypeScript hospedado na **Vercel**; **Supabase** como
-backend (PostgreSQL, Auth, Realtime, Storage).
+Aplicação para organizar campeonatos de pebolim. O organizador cria o torneio,
+monta as equipes e gera as partidas. Os gols são registrados durante o jogo, e
+o sistema calcula placar, classificação, artilharia e chave do mata-mata a
+partir desses registros.
+
+Frontend em React e TypeScript, hospedado na Vercel. O backend é o Supabase
+(PostgreSQL, Auth, Realtime, Storage e uma Edge Function).
+
+As regras do campeonato ficam no pacote `packages/domain`, com testes para:
+
+- valor dos gols (normal, de goleiro e contra) e remoção de gol;
+- cronômetro, pausas, gol de ouro e término por meta de gols;
+- classificação e desempate;
+- mata-mata, eliminação dupla e final em melhor de 2;
+- artilharia, estatísticas, formação de equipes e rodízio de quem joga sozinho.
 
 ---
 
@@ -13,17 +25,14 @@ backend (PostgreSQL, Auth, Realtime, Storage).
 ```
 torneio-pebolim/
 ├── apps/web/           Aplicação React + TypeScript + Vite + Styled Components
-├── packages/domain/    Regras de negócio puras — fonte de verdade do domínio
-└── project/            Protótipo de referência visual (Claude Design)
+├── packages/domain/    Regras do campeonato, sem React nem Supabase
+├── supabase/           Migrations, políticas de acesso e Edge Function
+└── project/            Protótipo de referência visual
 ```
-
-O pacote `@pebolim/domain` não depende de React nem de Supabase. Toda regra do
-campeonato — valor dos gols, cronômetro, classificação, artilharia — vive lá e
-é coberta por testes.
 
 ## Requisitos
 
-- Node.js >= 20
+- Node.js 20.19 ou mais novo na linha 20, ou 22.12 em diante (o CI usa o 24)
 
 ## Instalação
 
@@ -33,6 +42,8 @@ npm install
 
 ## Desenvolvimento
 
+Preencha as variáveis de ambiente (abaixo) antes de subir a aplicação.
+
 ```bash
 npm run dev          # sobe a aplicação web
 npm run verify       # typecheck + lint + testes em todos os workspaces
@@ -41,8 +52,9 @@ npm run build        # build de produção
 
 ## Variáveis de ambiente
 
-Copie `.env.example` para `.env.local` e preencha com os dados do seu projeto
-Supabase. Nenhum arquivo `.env` é versionado, e a *service role key* nunca deve
+Copie `.env.example` para `apps/web/.env.local` e preencha com os dados do seu
+projeto Supabase. Sem elas a aplicação para ao abrir, com uma mensagem de
+configuração ausente. Nenhum arquivo `.env` é versionado, e a *service role key* nunca deve
 receber o prefixo `VITE_`.
 
 ## Formatos e regras do campeonato
@@ -75,45 +87,11 @@ Outras regras implementadas:
 | --- | --- |
 | [`docs/FRONTEND.md`](docs/FRONTEND.md) | Design system, navegação, rotas, camada de dados, realtime e testes da web |
 | [`docs/PERMISSOES.md`](docs/PERMISSOES.md) | Quem pode o quê, onde cada permissão é validada e as regras de inscrição e de aceite |
-| `supabase/migrations/` | Modelo de dados, RLS e funções — cada arquivo documenta a própria decisão |
-
-## Estado da implementação
-
-| Área | Situação |
-| --- | --- |
-| Domínio, frontend e Edge Function | verificados localmente: `npm run verify`, `npm run build` e `npm run test:edge` passaram em 09/10/2026; 153 testes de domínio, 28 web e 9 de Edge Function |
-| Banco local | 33 migrations aplicadas desde zero; `npm run test:db` passou com 43 assertions em 09/10/2026 |
-| Fluxo autenticado local | Em 09/10/2026, teste manual com contas descartáveis cobriu criação pelo organizador, autoinscrição de 2 participantes, sorteio, início do torneio e partida, gols normal e de goleiro, encerramento, classificação e criação automática da chave. Uma conta autenticada fora do torneio viu a partida sem controles; a RPC de gol foi negada pelo banco. Uma segunda sessão recebeu placar em tempo real sem recarregar; a tabela persistiu após recarga. |
-| CI no commit publicado | workflow `Verify` passou no SHA `d6ea9495bea9ad28b0f9f2d6e5326824225a91ff` em 08/10/2026 |
-| Páginas públicas hospedadas | Em 09/10/2026, Home exibiu classificação, artilharia e partidas; a lista mostrou torneios e links de detalhe; `/rules` exibiu a versão 1.1.0. A rota de detalhe abriu classificação e partidas sem login. Navegação verificada em viewport de 390 × 844 px. |
-
-## Limites e verificações pendentes
-
-Os checks locais provam que o código e as migrations versionadas passam nas
-suítes automatizadas; não provam que o banco Supabase hospedado está na mesma
-versão. Não foi possível confirmar o histórico de migrations instalado no
-projeto remoto nem executar operações autenticadas nele.
-
-Durante a inspeção hospedada, dados públicos reais foram lidos sem login. Não
-foram alterados. A leitura pública confirma o caminho de visualização; o fluxo
-autenticado e o realtime foram testados apenas na stack local descartável. Isso
-não comprova a autorização de escrita, o realtime ou as migrations do Supabase
-hospedado. Estes itens ainda precisam ser verificados em um ambiente hospedado
-de teste, usando contas e dados descartáveis:
-
-- criar torneio, inscrever participantes, sortear equipes, iniciar fases e partidas;
-- registrar, corrigir e remover gols; conferir classificação e progressão das chaves;
-- verificar ações como visitante, participante, juiz e administrador;
-- observar atualizações entre duas sessões e após recarregar a página;
-- conferir links públicos em celular e abrir torneios privados sem autorização;
-- comparar migrations locais com as migrations registradas no Supabase hospedado.
-
-A verificação manual local não é uma suíte automatizada nem cobre todas as
-combinações de papéis. A cobertura pgTAP tem 43 assertions representativas de
-RLS e RPCs; não cobre todas as combinações de políticas nem substitui a
-conferência do ambiente publicado.
+| `supabase/migrations/` | Modelo de dados, RLS e funções. Cada arquivo documenta a própria decisão |
 
 ## Verificação local de segurança
+
+Os comandos abaixo precisam do Docker em execução.
 
 O projeto local do Supabase usa `project_id` e portas próprios, sem seed. Para
 subir uma stack isolada, aplicar todas as migrations desde zero e executar a
@@ -132,24 +110,18 @@ de produção e as dependências npm. A suíte SQL usa usuários fictícios em u
 transação revertida; ela cobre políticas representativas, não promete cobertura
 total de RLS nem valida permissões instaladas em produção.
 
-Snapshot de validação local em **07/10/2026**: `npm run verify` passou (153
-testes de domínio e 36 web), `npm run build` passou, `npm run test:edge` passou
-(9), `npm run test:db` passou (20 assertions em 1 arquivo, após replay de todas
-as 30 migrations) e `npm audit` reportou 0 vulnerabilidades.
-
-Validação integrada em **08/10/2026**: `npm ci` instalou 277 pacotes e
-`npm audit` reportou 0 vulnerabilidades; `npm run verify` passou (153 testes de
-domínio e 28 web), `npm run build` passou e `npm run test:edge` passou (9).
-`npm run test:db` passou com 43 testes após replay no CI 37760728672. Os três
-arquivos de migration foram depois renomeados para as versões registradas pelo
-Supabase; seus hashes SHA-256 permaneceram iguais. O replay não foi repetido
-após os renames.
+Última verificação em **21/12/2026**: `npm run verify` passou (154 testes de
+domínio e 30 web), `npm run build` passou e os testes da Edge Function passaram
+(9). O `npm audit` aponta vulnerabilidades altas no `zod` 3 e no `jsdom` (usado
+só nos testes). As duas correções exigem subir de versão principal. `npm run
+test:db` não foi executado nesta data. A última execução registrada é de
+08/10/2026, com 43 testes aprovados no CI.
 
 ---
 
 ## Autoria
 
-**Victor Hugo** — [@eovitu](https://github.com/eovitu)
+**Victor Hugo**, [@eovitu](https://github.com/eovitu)
 
 Repositório: <https://github.com/eovitu/torneio-pebolim>
 

@@ -154,6 +154,13 @@ describe('grande final em melhor de 2', () => {
     expect([slots.get('F2')?.equipeA, slots.get('F2')?.equipeB]).toEqual(['3º', '1º'])
   })
 
+  it('o jogo de desempate não fica pronto antes do jogo 2 ser disputado', () => {
+    const slots = resolver(plano, equipes, { ...semis, F1: '1º' })
+    expect(slots.get('F3')?.estado).toBe('INDEFINIDO')
+    expect([slots.get('F3')?.equipeA, slots.get('F3')?.equipeB]).toEqual([null, null])
+    expect(confrontosProntosDeMataMata([...slots.values()]).map((s) => s.id)).not.toContain('F3')
+  })
+
   it('quem vence os dois jogos é campeão e o jogo 3 é dispensado', () => {
     const slots = resolver(plano, equipes, { ...semis, F1: '1º', F2: '1º' })
     expect(slots.get('F3')?.estado).toBe('DISPENSADO')
