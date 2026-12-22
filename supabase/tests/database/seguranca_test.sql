@@ -1,5 +1,5 @@
 begin;
-select plan(43);
+select plan(50);
 
 -- Supabase local nomeia esta ICU collation com o sufixo do provider; as
 -- funções de rodízio usam o alias curto instalado no banco hospedado.
@@ -118,6 +118,14 @@ select is(has_function_privilege('authenticated', 'public.iniciar_torneio(uuid)'
           'authenticated executa a RPC pública de início');
 select is(has_function_privilege('anon', 'public.iniciar_torneio(uuid)', 'EXECUTE'), false,
           'anon não executa iniciar_torneio');
+select is(has_function_privilege('authenticated', 'public.conceder_trofeu_artilheiro(uuid)', 'EXECUTE'), false,
+          'authenticated não executa a concessão do troféu de artilheiro');
+select is(has_function_privilege('authenticated', 'public.avancar_eliminacao_dupla(uuid)', 'EXECUTE'), false,
+          'authenticated não executa o avanço da eliminação dupla');
+select is(has_function_privilege('authenticated', 'public.avancar_mata_mata(uuid)', 'EXECUTE'), false,
+          'authenticated não executa o avanço do mata-mata');
+select is(has_function_privilege('authenticated', 'public.conceder_trofeus(uuid)', 'EXECUTE'), false,
+          'authenticated não executa a concessão do pódio');
 select is(has_function_privilege('anon', 'public.placar_partida(uuid)', 'EXECUTE'), true,
           'anon mantém o grant público do placar');
 select is(has_function_privilege('authenticated', 'public.placar_partida(uuid)', 'EXECUTE'), true,
@@ -219,6 +227,15 @@ select lives_ok($$select public.encerrar_partida('00000000-0000-4000-8000-000000
                 'admin encerra via SECURITY DEFINER que calcula o placar privado');
 select is((select status::text from matches where id = '00000000-0000-4000-8000-000000000053'),
           'GOLDEN_GOAL', 'placar empatado continua acionando gol de ouro no fluxo interno');
+select throws_ok(
+  $$select public.encerrar_partida('00000000-0000-4000-8000-000000000053')$$,
+  'P0001', 'a partida está empatada: no gol de ouro, quem encerra é o próximo gol',
+  'encerrar de novo não finaliza um mata-mata empatado');
+select is((select status::text from matches where id = '00000000-0000-4000-8000-000000000053'),
+          'GOLDEN_GOAL', 'a partida empatada segue em gol de ouro');
+select throws_ok(
+  $$select public.conceder_trofeu_artilheiro('00000000-0000-4000-8000-000000000021')$$,
+  '42501', null, 'nem o admin concede o troféu de artilheiro fora do encerramento');
 select is((select count(*) from profiles), 4::bigint, 'admin lê os profiles para administrar contas');
 select is((select count(*) from user_roles), 5::bigint, 'admin lê os papéis de todas as contas');
 select ok((select count(*) > 0 from admin_audit_log), 'admin lê a trilha de auditoria');
